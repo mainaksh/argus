@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ARGUS AI · Cerebrix Technologies Private Limited · Seed Deck · May 2026</title>
+<style>
+  :root {
+    --bg: #0D1B2A; --bg-alt: #142234; --bg-card: #1A2B42; --bg-deep: #081320;
+    --card-line: #1B2A3E;
+    --teal: #2EC4B6; --teal-dark: #1A8E84;
+    --orange: #FF6B35; --yellow: #F4B942; --green: #52B788; --red: #E85D4F; --purple: #8B7FD8; --blue: #4A90E2;
+    --text: #FFFFFF; --text-mute: #B8C4D4; --text-dim: #7E8C9F; --text-body: #D6DEE8;
+    --rule: rgba(46, 196, 182, 0.3);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    background: var(--bg); color: var(--text-body);
+    font-family: 'Calibri','Helvetica Neue',Arial,sans-serif;
+    font-size: 16px; line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+    cursor: pointer; user-select: none;
+  }
+  ::selection { background: rgba(46, 196, 182, 0.3); color: var(--text); }
+
+  .deck { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+  .slide {
+    position: absolute; inset: 0;
+    padding: 4.5vh 4.5vw 7.5vh 4.5vw;
+    display: flex; flex-direction: column;
+    opacity: 0; visibility: hidden;
+    transform: translateX(40px);
+    transition: opacity 0.36s ease-out, transform 0.36s ease-out, visibility 0s linear 0.36s;
+    overflow: hidden;
+  }
+  .slide.active {
+    opacity: 1; visibility: visible; transform: translateX(0);
+    transition: opacity 0.36s ease-out, transform 0.36s ease-out, visibility 0s;
+  }
+  .slide-inner { max-width: 1320px; width: 100%; margin: 0 auto; flex: 1; display: flex; flex-direction: column; }
+
+  .controls {
+    position: fixed; bottom: 1.4vh; left: 50%;
+    transform: translateX(-50%); z-index: 100;
+    display: flex; align-items: center; gap: 0.9rem;
+    background: rgba(20, 34, 52, 0.85); backdrop-filter: blur(10px);
+    padding: 0.55rem 1.2rem; border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.08);
+    font-size: 0.78rem; color: var(--text-mute);
+  }
+  .controls button {
+    background: transparent; border: none; color: var(--text-mute);
+    font-size: 0.95rem; cursor: pointer; padding: 0.3rem 0.55rem;
+    border-radius: 4px; transition: all 0.15s;
+  }
+  .controls button:hover { color: var(--teal); background: rgba(46,196,182,0.1); }
+  .slide-counter { font-family: 'Consolas',monospace; font-weight: 600; letter-spacing: 0.06em; }
+  .slide-counter .cur { color: var(--teal); }
+  .slide-counter .total { color: var(--text-dim); }
+  .kb-hint { font-size: 0.65rem; color: var(--text-dim); letter-spacing: 0.15em; text-transform: uppercase; margin-left: 0.8rem; }
+
+  .progress { position: fixed; top: 0; left: 0; right: 0; height: 2px; background: rgba(255,255,255,0.04); z-index: 101; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--teal), var(--orange)); transition: width 0.32s ease-out; }
+
+  .corner-brand {
+    position: fixed; top: 1.2rem; left: 1.6rem; z-index: 90;
+    display: flex; align-items: center; gap: 0.55rem;
+    font-size: 0.66rem; letter-spacing: 0.2em; text-transform: uppercase;
+    font-weight: 700; color: var(--text-dim);
+  }
+  .corner-brand .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 10px var(--teal); }
+
+  .slide-tag {
+    font-size: 0.66rem; letter-spacing: 0.25em; font-weight: 700;
+    text-transform: uppercase; color: var(--teal);
+    margin-bottom: 0.6rem; display: inline-flex; align-items: center; gap: 0.55rem;
+  }
+  .slide-tag::before { content: ''; width: 28px; height: 1px; background: var(--teal); }
+  .slide-tag.orange { color: var(--orange); } .slide-tag.orange::before { background: var(--orange); }
+  .slide-tag.yellow { color: var(--yellow); } .slide-tag.yellow::before { background: var(--yellow); }
+  .slide-tag.green { color: var(--green); } .slide-tag.green::before { background: var(--green); }
+  .slide-tag.purple { color: var(--purple); } .slide-tag.purple::before { background: var(--purple); }
+
+  .slide-title {
+    font-size: clamp(1.55rem, 2.7vw, 2.2rem);
+    line-height: 1.1; letter-spacing: -0.02em;
+    font-weight: 700; color: var(--text);
+    margin-bottom: 0.5rem; max-width: 1180px;
+  }
+  .slide-title .tl-teal { color: var(--teal); }
+  .slide-title .tl-orange { color: var(--orange); }
+  .slide-title .tl-yellow { color: var(--yellow); }
+  .slide-title .tl-green { color: var(--green); }
+  .slide-title .tl-purple { color: var(--purple); }
+  .slide-subtitle {
+    font-size: clamp(0.85rem, 1vw, 1rem);
+    color: var(--text-mute); font-style: italic;
+    max-width: 1080px; margin-bottom: 1rem; line-height: 1.45;
+  }
+
+  .card {
+    background: var(--bg-alt); border: 1px solid rgba(255,255,255,0.05);
+    border-left: 3px solid var(--teal); border-radius: 6px; padding: 0.85rem 1rem;
+  }
+  .card.orange { border-left-color: var(--orange); }
+  .card.yellow { border-left-color: var(--yellow); }
+  .card.green { border-left-color: var(--green); }
+  .card.red { border-left-color: var(--red); }
+  .card.purple { border-left-color: var(--purple); }
+  .card.blue { border-left-color: var(--blue); }
+  .card-label {
+    font-size: 0.6rem; font-weight: 700; letter-spacing: 0.22em;
+    color: var(--teal); text-transform: uppercase; margin-bottom: 0.35rem;
+  }
+  .card.orange .card-label { color: var(--orange); }
+  .card.yellow .card-label { color: var(--yellow); }
+  .card.green .card-label { color: var(--green); }
+  .card.red .card-label { color: var(--red); }
+  .card.purple .card-label { color: var(--purple); }
+  .card.blue .card-label { color: var(--blue); }
+  .card-title { font-size: 0.92rem; font-weight: 700; color: var(--text); margin-bottom: 0.3rem; line-height: 1.25; }
+  .card-body { font-size: 0.78rem; color: var(--text-body); line-height: 1.45; }
+  .card-body strong { color: var(--text); }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.85rem; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.85rem; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.7rem; }
+
+  .bigstat {
+    text-align: center; padding: 0.85rem 0.7rem;
+    background: var(--bg-alt); border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 6px; border-top: 3px solid var(--teal);
+  }
+  .bigstat.orange { border-top-color: var(--orange); }
+  .bigstat.yellow { border-top-color: var(--yellow); }
+  .bigstat.green { border-top-color: var(--green); }
+  .bigstat.red { border-top-color: var(--red); }
+  .bigstat.purple { border-top-color: var(--purple); }
+  .bigstat.blue { border-top-color: var(--blue); }
+  .bigstat-val { font-size: clamp(1.3rem, 2vw, 1.7rem); font-weight: 700; color: var(--text); line-height: 1; }
+  .bigstat-val.teal { color: var(--teal); }
+  .bigstat-val.orange { color: var(--orange); }
+  .bigstat-val.yellow { color: var(--yellow); }
+  .bigstat-val.green { color: var(--green); }
+  .bigstat-val.red { color: var(--red); }
+  .bigstat-val.purple { color: var(--purple); }
+  .bigstat-val.blue { color: var(--blue); }
+  .bigstat-lbl { font-size: 0.6rem; letter-spacing: 0.16em; font-weight: 700; text-transform: uppercase; color: var(--text-dim); margin-top: 0.4rem; }
+
+  .ftable {
+    width: 100%; border-collapse: collapse; font-size: 0.8rem;
+    background: var(--bg-alt); border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 6px; overflow: hidden;
+  }
+  .ftable th {
+    background: var(--bg-card); padding: 0.55rem 0.75rem; text-align: left;
+    font-size: 0.6rem; letter-spacing: 0.16em; text-transform: uppercase;
+    font-weight: 700; color: var(--teal); border-bottom: 1px solid var(--rule);
+  }
+  .ftable td { padding: 0.5rem 0.75rem; color: var(--text-body); border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 0.78rem; }
+  .ftable tr:last-child td { border-bottom: none; }
+  .ftable td.emph { color: var(--text); font-weight: 600; }
+  .ftable td.teal { color: var(--teal); font-weight: 700; }
+  .ftable td.orange { color: var(--orange); font-weight: 700; }
+  .ftable td.green { color: var(--green); font-weight: 700; }
+  .ftable td.red { color: var(--red); font-weight: 700; }
+  .ftable td.yellow { color: var(--yellow); font-weight: 700; }
+  .ftable td.num { text-align: right; font-family: 'Consolas',monospace; }
+  .ftable tr.total td { background: rgba(46, 196, 182, 0.06); font-weight: 700; border-top: 1px solid var(--teal); }
+
+  .cover-wrap { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; height: 100%; }
+  .cover-logo { display: flex; align-items: center; gap: 0.7rem; margin-bottom: 1.6rem; }
+  .cover-logo-badge {
+    width: 52px; height: 52px; background: linear-gradient(135deg, var(--teal), var(--orange));
+    border-radius: 10px; display: grid; place-items: center; color: var(--bg); font-weight: 800; font-size: 1.5rem;
+  }
+  .cover-logo-text .name { font-size: 1.2rem; font-weight: 700; color: var(--text); line-height: 1; }
+  .cover-logo-text .tag { font-size: 0.7rem; letter-spacing: 0.22em; font-weight: 700; color: var(--text-dim); text-transform: uppercase; margin-top: 0.3rem; }
+  .cover-title {
+    font-size: clamp(2rem, 4.5vw, 3.4rem); font-weight: 700; color: var(--text);
+    line-height: 1.05; letter-spacing: -0.025em; max-width: 1100px; margin-bottom: 1.1rem;
+  }
+  .cover-title .tl-teal { color: var(--teal); }
+  .cover-title .tl-orange { color: var(--orange); }
+  .cover-title .tl-yellow { color: var(--yellow); }
+  .cover-title .tl-green { color: var(--green); }
+  .cover-sub { font-size: clamp(0.95rem, 1.2vw, 1.1rem); color: var(--text-mute); font-style: italic; max-width: 900px; line-height: 1.5; margin-bottom: 1.6rem; }
+  .cover-footer {
+    display: flex; gap: 1.8rem; flex-wrap: wrap; font-size: 0.72rem;
+    letter-spacing: 0.14em; text-transform: uppercase; font-weight: 700;
+    color: var(--text-dim); padding-top: 1.1rem; border-top: 1px solid rgba(255,255,255,0.06); margin-top: auto; width: 100%;
+  }
+  .cover-footer span { color: var(--teal); }
+
+  .grid-6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.6rem; }
+  .grid-23 { display: grid; grid-template-columns: 1.6fr 1fr; gap: 0.85rem; }
+
+  /* model development timeline */
+  .tl-row { display: grid; grid-template-columns: 130px 1fr; gap: 0.7rem; align-items: stretch; margin-bottom: 0.5rem; }
+  .tl-label { font-size: 0.72rem; font-weight: 700; color: var(--text); display: flex; flex-direction: column; justify-content: center; }
+  .tl-label span { font-size: 0.58rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-dim); margin-top: 0.15rem; }
+  .tl-track { position: relative; background: var(--bg-alt); border: 1px solid rgba(255,255,255,0.05); border-radius: 5px; height: 100%; min-height: 30px; overflow: hidden; }
+  .tl-bar { position: absolute; top: 4px; bottom: 4px; border-radius: 4px; display: flex; align-items: center; padding: 0 0.5rem; font-size: 0.6rem; font-weight: 700; color: var(--bg); white-space: nowrap; }
+  .tl-axis { display: grid; grid-template-columns: 130px 1fr; gap: 0.7rem; margin-bottom: 0.35rem; }
+  .tl-axis-inner { display: grid; grid-template-columns: repeat(6, 1fr); }
+  .tl-axis-inner div { font-size: 0.56rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-dim); text-align: center; border-left: 1px solid rgba(255,255,255,0.05); padding: 0.1rem 0; }
+
+  .phase-card { background: var(--bg-alt); border: 1px solid rgba(255,255,255,0.05); border-top: 3px solid var(--teal); border-radius: 6px; padding: 0.8rem 0.9rem; }
+  .phase-card .ph-no { font-size: 0.6rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--teal); }
+  .phase-card .ph-time { font-size: 1.05rem; font-weight: 800; color: var(--text); line-height: 1.1; margin: 0.2rem 0 0.35rem; }
+  .phase-card .ph-body { font-size: 0.72rem; color: var(--text-body); line-height: 1.4; }
+
+  @media (max-width: 900px) {
+    .grid-2, .grid-3, .grid-4, .grid-6, .grid-23 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress"><div class="progress-fill" id="progFill"></div></div>
+
+<div class="corner-brand">
+  <span class="dot"></span>
+  <span>ARGUS AI &middot; Cerebrix Technologies Private Limited &middot; May 2026</span>
+</div>
+
+<div class="deck" id="deck">
+
+<!-- ===================================================== -->
+<!-- SLIDE 1 · COVER + THE ASK                              -->
+<!-- ===================================================== -->
+<section class="slide active" data-slide="1">
+  <div class="slide-inner">
+    <div class="cover-wrap">
+
+      <div class="cover-logo">
+        <div class="cover-logo-badge">A</div>
+        <div class="cover-logo-text">
+          <div class="name">ARGUS AI</div>
+          <div class="tag">by Cerebrix Technologies Private Limited</div>
+        </div>
+      </div>
+
+      <h1 class="cover-title">
+        One AI engine. <span class="tl-teal">Six models.</span><br>
+        Built to <span class="tl-orange">stop financial fraud</span> and cyber threats.
+      </h1>
+
+      <p class="cover-sub">
+        ARGUS AI is a single, focused cybersecurity product &mdash; six purpose-built machine-learning models that detect fraud, anomalies, and threats for banks, NBFCs, and enterprises. We are raising <strong style="color:var(--text)">Rs 36 Cr</strong> over <strong style="color:var(--text)">36 months</strong> to build it, starting with a <strong style="color:var(--text)">Rs 5 Cr</strong> first tranche to stand up the company, team, and compute.
+      </p>
+
+      <div class="grid-4" style="width:100%; max-width:1100px; margin-bottom:1.5rem">
+        <div class="bigstat orange"><div class="bigstat-val orange">Rs 36 Cr</div><div class="bigstat-lbl">Total raise (over 36 mo)</div></div>
+        <div class="bigstat teal"><div class="bigstat-val teal">Rs 5 Cr</div><div class="bigstat-lbl">Initial tranche to start</div></div>
+        <div class="bigstat green"><div class="bigstat-val green">36 months</div><div class="bigstat-lbl">To build all 6 models</div></div>
+        <div class="bigstat yellow"><div class="bigstat-val yellow">6 models</div><div class="bigstat-lbl">In one ARGUS engine</div></div>
+      </div>
+
+      <div class="cover-footer">
+        <div>23 May 2026 &middot; <span>Confidential</span></div>
+        <div>Kanpur &middot; <span>Uttar Pradesh</span></div>
+        <div>By invitation only</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== -->
+<!-- SLIDE 2 · THE PROBLEM / WHY NOW                        -->
+<!-- ===================================================== -->
+<section class="slide" data-slide="2">
+  <div class="slide-inner">
+    <div class="slide-tag yellow">The Problem &amp; Why Now</div>
+    <h2 class="slide-title">
+      Indian banks must deploy <span class="tl-yellow">AI fraud detection</span> &mdash; by regulation, not by choice.
+    </h2>
+    <p class="slide-subtitle">
+      Two forces make this the right moment: a regulatory mandate that forces every bank and NBFC to buy, and a sharp rise in digital fraud that makes legacy rule-based systems obsolete. ARGUS is built precisely for this gap.
+    </p>
+
+    <div class="grid-2" style="margin-bottom:0.8rem">
+      <div class="card yellow">
+        <div class="card-label">Regulatory pressure &middot; RBI</div>
+        <div class="card-title">RBI mandates 24&times;7 monitoring &amp; AI fraud detection</div>
+        <div class="card-body">The RBI Master Direction (2023/24) requires banks and NBFCs to run continuous transaction surveillance and AI-based fraud detection. The inspection cycle is <strong>active through 2027.</strong> Non-compliance brings penalties and business restrictions.</div>
+      </div>
+      <div class="card orange">
+        <div class="card-label">Rising threat &middot; Digital fraud</div>
+        <div class="card-title">UPI &amp; digital payments &rarr; fraud surface explosion</div>
+        <div class="card-body">UPI alone processed <strong>185.8 billion transactions</strong> in FY25 (RBI Annual Report 2024&ndash;25); total digital payments reached ~222 billion. Fraud and cyber-attack volumes rise in step &mdash; legacy rule-based systems miss novel patterns and drown teams in false alarms.</div>
+      </div>
+      <div class="card red">
+        <div class="card-label">The gap</div>
+        <div class="card-title">Most tools are foreign, expensive, or rule-based</div>
+        <div class="card-body">Indian institutions want <strong>indigenous, explainable, affordable AI</strong> that fits Indian fraud patterns and data-localisation rules (DPDP Act). Few home-grown options exist at the right price-point.</div>
+      </div>
+      <div class="card teal">
+        <div class="card-label">Our position</div>
+        <div class="card-title">ARGUS is built for exactly this requirement</div>
+        <div class="card-body">Six ML models tuned for Indian BFSI fraud and cyber threats &mdash; <strong>indigenous, explainable, and priced for the Indian market.</strong> Compliance-ready by design.</div>
+      </div>
+    </div>
+
+    <div class="grid-4">
+      <div class="bigstat yellow"><div class="bigstat-val yellow">2025&ndash;27</div><div class="bigstat-lbl">RBI inspection window</div></div>
+      <div class="bigstat orange"><div class="bigstat-val orange">185.8 Bn</div><div class="bigstat-lbl">FY25 UPI transactions</div></div>
+      <div class="bigstat teal"><div class="bigstat-val teal">9,000+</div><div class="bigstat-lbl">NBFCs that must comply</div></div>
+      <div class="bigstat green"><div class="bigstat-val green">DPDP</div><div class="bigstat-lbl">Data-localisation tailwind</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== -->
+<!-- SLIDE 3 · THE PRODUCT — ARGUS 6 MODELS                 -->
+<!-- ===================================================== -->
+<section class="slide" data-slide="3">
+  <div class="slide-inner">
+    <div class="slide-tag">The Product</div>
+    <h2 class="slide-title">
+      ARGUS AI &mdash; <span class="tl-teal">six machine-learning models</span> in one engine.
+    </h2>
+    <p class="slide-subtitle">
+      ARGUS is a single product built on one shared platform: a common streaming data pipeline (Kafka), a feature store, a model-serving layer, and one analyst dashboard. Each of the six models targets a distinct detection job but runs on the same MLOps backbone &mdash; together covering BFSI fraud and enterprise cyber threats.
+    </p>
+
+    <div class="grid-3" style="margin-bottom:0.8rem">
+      <div class="card teal">
+        <div class="card-label">Model 1 &middot; Fraud Detection</div>
+        <div class="card-title">Transaction Fraud &amp; AML</div>
+        <div class="card-body" style="font-size:0.74rem">Graph neural network (GAT/GIN ensemble) over the transaction graph + gradient-boosted trees on engineered features. Sub-second scoring on payments, cards &amp; UPI; SMOTE/focal-loss for class imbalance.</div>
+      </div>
+      <div class="card purple">
+        <div class="card-label">Model 2 &middot; Anomaly Detection</div>
+        <div class="card-title">Behavioural Anomaly Engine</div>
+        <div class="card-body" style="font-size:0.74rem">Unsupervised autoencoders + isolation forests build a per-user behavioural baseline; sequence models (LSTM/Transformer) flag deviations &mdash; account takeover, unusual access, insider misuse.</div>
+      </div>
+      <div class="card orange">
+        <div class="card-label">Model 3 &middot; Threat Detection</div>
+        <div class="card-title">Network Threat &amp; Intrusion</div>
+        <div class="card-body" style="font-size:0.74rem">Deep packet/flow features (NetFlow, Zeek) into a 1D-CNN + temporal model; detects intrusions, C2/malware traffic and lateral movement across networks and endpoints (EDR/NDR telemetry).</div>
+      </div>
+      <div class="card green">
+        <div class="card-label">Model 4 &middot; Identity</div>
+        <div class="card-title">Identity &amp; Access Risk</div>
+        <div class="card-body" style="font-size:0.74rem">UEBA-style risk scoring over IAM/AD logs; geo-velocity, device fingerprinting &amp; peer-group analytics catch credential abuse, privilege escalation and impossible-travel logins.</div>
+      </div>
+      <div class="card blue">
+        <div class="card-label">Model 5 &middot; Phishing/Content</div>
+        <div class="card-title">Phishing &amp; Malicious Content</div>
+        <div class="card-body" style="font-size:0.74rem">Fine-tuned transformer (NLP) + URL/DOM feature models classify phishing, malicious URLs and social engineering; multilingual (English + Indian languages) for local attack patterns.</div>
+      </div>
+      <div class="card yellow">
+        <div class="card-label">Model 6 &middot; Risk Scoring</div>
+        <div class="card-title">Unified Risk Scoring &amp; Alerts</div>
+        <div class="card-body" style="font-size:0.74rem">Stacked-ensemble meta-model fuses signals from Models 1&ndash;5 into one calibrated 0&ndash;100 score; SHAP/GNNExplainer give per-alert reason codes for SAR filing and analyst triage.</div>
+      </div>
+    </div>
+
+    <div style="background:linear-gradient(135deg, rgba(46,196,182,0.08), rgba(255,107,53,0.06)); border:1px solid rgba(46,196,182,0.25); border-radius:8px; padding:0.85rem 1.1rem; margin-top:auto">
+      <div style="font-size:0.85rem; color:var(--text); line-height:1.5">
+        <strong style="color:var(--teal)">Why six models, one product:</strong> A bank buys fraud + AML; an enterprise buys threat + identity. All six share one feature store, one inference layer and one explainability module (SHAP/GNNExplainer) &mdash; <strong>broad coverage, low marginal build cost, one on-prem deployment.</strong> Real-time scoring via REST/streaming APIs; retraining pipelines keep models current as fraud patterns drift.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== -->
+<!-- SLIDE 3B · TECHNICAL ARCHITECTURE (NEW)               -->
+<!-- ===================================================== -->
+<section class="slide" data-slide="4">
+  <div class="slide-inner">
+    <div class="slide-tag">Architecture</div>
+    <h2 class="slide-title">
+      One <span class="tl-teal">data pipeline</span>, six models, one <span class="tl-orange">explainable score.</span>
+    </h2>
+    <p class="slide-subtitle">
+      ARGUS ingests transaction, network, identity and content telemetry into a shared streaming pipeline and feature store. The six models score in parallel; a meta-model fuses their outputs into one calibrated, explainable risk score surfaced in the analyst console and pushed to the bank's SIEM/SOAR.
+    </p>
+
+    <div style="flex:1; display:flex; align-items:center; justify-content:center; margin-bottom:0.6rem">
+      <svg viewBox="0 0 1280 460" style="width:100%; max-width:1280px; height:auto" xmlns="http://www.w3.org/2000/svg" font-family="Calibri, Helvetica Neue, Arial, sans-serif">
+        <defs>
+          <marker id="ah" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto">
+            <path d="M0,0 L8,4 L0,8 Z" fill="#7E8C9F"/>
+          </marker>
+        </defs>
+
+        <!-- Column headers -->
+        <text x="105" y="22" fill="#7E8C9F" font-weight="700" font-size="12" letter-spacing="1.4" text-anchor="middle">DATA SOURCES</text>
+        <text x="360" y="22" fill="#7E8C9F" font-weight="700" font-size="12" letter-spacing="1.4" text-anchor="middle">INGESTION &amp; FEATURES</text>
+        <text x="700" y="22" fill="#7E8C9F" font-weight="700" font-size="12" letter-spacing="1.4" text-anchor="middle">SIX ML MODELS</text>
+        <text x="980" y="22" fill="#7E8C9F" font-weight="700" font-size="12" letter-spacing="1.4" text-anchor="middle">FUSION &amp; EXPLAIN</text>
+        <text x="1190" y="22" fill="#7E8C9F" font-weight="700" font-size="12" letter-spacing="1.4" text-anchor="middle">DELIVERY</text>
+
+        <!-- Data sources -->
+        <rect x="20" y="48" width="170" height="48" rx="6" fill="#1A2B42" stroke="#2EC4B6" stroke-opacity="0.5"/>
+        <text x="105" y="70" fill="#FFFFFF" font-weight="700" font-size="13" text-anchor="middle">UPI / Cards / Payments</text>
+        <text x="105" y="87" fill="#B8C4D4" font-size="10.5" text-anchor="middle">transaction streams</text>
+
+        <rect x="20" y="106" width="170" height="48" rx="6" fill="#1A2B42" stroke="#FF6B35" stroke-opacity="0.5"/>
+        <text x="105" y="128" fill="#FFFFFF" font-weight="700" font-size="13" text-anchor="middle">Network / Endpoint</text>
+        <text x="105" y="145" fill="#B8C4D4" font-size="10.5" text-anchor="middle">NetFlow / Zeek / EDR</text>
+
+        <rect x="20" y="164" width="170" height="48" rx="6" fill="#1A2B42" stroke="#52B788" stroke-opacity="0.5"/>
+        <text x="105" y="186" fill="#FFFFFF" font-weight="700" font-size="13" text-anchor="middle">Identity / IAM</text>
+        <text x="105" y="203" fill="#B8C4D4" font-size="10.5" text-anchor="middle">AD / logs / devices</text>
+
+        <rect x="20" y="222" width="170" height="48" rx="6" fill="#1A2B42" stroke="#4A90E2" stroke-opacity="0.5"/>
+        <text x="105" y="244" fill="#FFFFFF" font-weight="700" font-size="13" text-anchor="middle">Email / Web / Content</text>
+        <text x="105" y="261" fill="#B8C4D4" font-size="10.5" text-anchor="middle">URLs / messages</text>
+
+        <!-- Ingestion / feature store -->
+        <rect x="270" y="104" width="180" height="112" rx="8" fill="#142234" stroke="#2EC4B6" stroke-opacity="0.6"/>
+        <text x="360" y="134" fill="#FFFFFF" font-weight="700" font-size="13.5" text-anchor="middle">Streaming Pipeline</text>
+        <text x="360" y="152" fill="#B8C4D4" font-size="11" text-anchor="middle">Kafka / stream proc.</text>
+        <line x1="290" y1="164" x2="430" y2="164" stroke="#2EC4B6" stroke-opacity="0.3"/>
+        <text x="360" y="184" fill="#FFFFFF" font-weight="700" font-size="13.5" text-anchor="middle">Feature Store</text>
+        <text x="360" y="202" fill="#B8C4D4" font-size="11" text-anchor="middle">real-time + batch</text>
+
+        <!-- Models -->
+        <rect x="540" y="48" width="320" height="32" rx="5" fill="#1A2B42" stroke="#2EC4B6" stroke-opacity="0.5"/>
+        <text x="556" y="69" fill="#FFFFFF" font-weight="700" font-size="12" text-anchor="start">1 · Fraud &amp; AML</text>
+        <text x="844" y="69" fill="#B8C4D4" font-size="10.5" text-anchor="end">GNN + GBT</text>
+
+        <rect x="540" y="86" width="320" height="32" rx="5" fill="#1A2B42" stroke="#8B7FD8" stroke-opacity="0.5"/>
+        <text x="556" y="107" fill="#FFFFFF" font-weight="700" font-size="12" text-anchor="start">2 · Anomaly</text>
+        <text x="844" y="107" fill="#B8C4D4" font-size="10.5" text-anchor="end">autoencoder + iForest</text>
+
+        <rect x="540" y="124" width="320" height="32" rx="5" fill="#1A2B42" stroke="#FF6B35" stroke-opacity="0.5"/>
+        <text x="556" y="145" fill="#FFFFFF" font-weight="700" font-size="12" text-anchor="start">3 · Network Threat</text>
+        <text x="844" y="145" fill="#B8C4D4" font-size="10.5" text-anchor="end">1D-CNN + temporal</text>
+
+        <rect x="540" y="162" width="320" height="32" rx="5" fill="#1A2B42" stroke="#52B788" stroke-opacity="0.5"/>
+        <text x="556" y="183" fill="#FFFFFF" font-weight="700" font-size="12" text-anchor="start">4 · Identity Risk</text>
+        <text x="844" y="183" fill="#B8C4D4" font-size="10.5" text-anchor="end">UEBA scoring</text>
+
+        <rect x="540" y="200" width="320" height="32" rx="5" fill="#1A2B42" stroke="#4A90E2" stroke-opacity="0.5"/>
+        <text x="556" y="221" fill="#FFFFFF" font-weight="700" font-size="12" text-anchor="start">5 · Phishing / Content</text>
+        <text x="844" y="221" fill="#B8C4D4" font-size="10.5" text-anchor="end">transformer NLP</text>
+
+        <rect x="540" y="238" width="320" height="32" rx="5" fill="#1A2B42" stroke="#F4B942" stroke-opacity="0.5"/>
+        <text x="556" y="259" fill="#FFFFFF" font-weight="700" font-size="12" text-anchor="start">6 · Risk Scoring</text>
+        <text x="844" y="259" fill="#B8C4D4" font-size="10.5" text-anchor="end">stacked ensemble</text>
+
+        <!-- Fusion / explain -->
+        <rect x="900" y="120" width="160" height="96" rx="8" fill="#142234" stroke="#FF6B35" stroke-opacity="0.6"/>
+        <text x="980" y="150" fill="#FFFFFF" font-weight="700" font-size="13" text-anchor="middle">Meta-model</text>
+        <text x="980" y="170" fill="#B8C4D4" font-size="10.5" text-anchor="middle">calibrated 0–100</text>
+        <text x="980" y="194" fill="#B8C4D4" font-size="10.5" text-anchor="middle">SHAP / GNNExplainer</text>
+
+        <!-- Delivery -->
+        <rect x="1100" y="96" width="160" height="48" rx="6" fill="#1A2B42" stroke="#2EC4B6" stroke-opacity="0.5"/>
+        <text x="1180" y="118" fill="#FFFFFF" font-weight="700" font-size="12.5" text-anchor="middle">Analyst Console</text>
+        <text x="1180" y="134" fill="#B8C4D4" font-size="10" text-anchor="middle">alerts / case mgmt</text>
+
+        <rect x="1100" y="152" width="160" height="48" rx="6" fill="#1A2B42" stroke="#8B7FD8" stroke-opacity="0.5"/>
+        <text x="1180" y="174" fill="#FFFFFF" font-weight="700" font-size="12.5" text-anchor="middle">SIEM / SOAR</text>
+        <text x="1180" y="190" fill="#B8C4D4" font-size="10" text-anchor="middle">REST + streaming API</text>
+
+        <!-- Flows: sources -> pipeline -->
+        <path d="M190,72 C232,72 232,150 268,150" stroke="#7E8C9F" stroke-width="1.5" fill="none" marker-end="url(#ah)"/>
+        <path d="M190,130 C232,130 232,156 268,156" stroke="#7E8C9F" stroke-width="1.5" fill="none" marker-end="url(#ah)"/>
+        <path d="M190,188 C232,188 232,162 268,162" stroke="#7E8C9F" stroke-width="1.5" fill="none" marker-end="url(#ah)"/>
+        <path d="M190,246 C232,246 232,168 268,168" stroke="#7E8C9F" stroke-width="1.5" fill="none" marker-end="url(#ah)"/>
+        <!-- pipeline -> models -->
+        <path d="M452,158 C496,158 500,64 538,64" stroke="#7E8C9F" stroke-width="1.5" fill="none" marker-end="url(#ah)"/>
+        <path d="M452,159 C496,159 500,102 538,102" stroke="#7E8C9F" stroke-width="1.5" fill="none" marker-end="url(#ah)"/>
+        <path d="M452,160 C496,160 500,140 538,140" stroke="#7E8C9F" stroke-width="1.5" fill="none" marker-end="url(#ah)"/>
+        <path d="M452,161 C496,161 500,178 538,178" stroke="#7E8C9F" stroke-width="1.5" fill="none" marker-end="url(#ah)"/>
+        <path d="M452,162 C496,162 500,216 538,216" stroke="#7E8C9F" stroke-width="1.5" fill="none" marker-end="url(#ah)"/>
+        <path d="M452,163 C496,163 500,254 538,254" stroke="#7E8C9F" stroke-width="1.5" fill="none" marker-end="url(#ah)"/>
+        <!-- models -> meta -->
+        <path d="M862,64 C884,64 894,152 898,152" stroke="#7E8C9F" stroke-width="1.5" fill="none" marker-end="url(#ah)"/>
+        <path d="M862,102 C884,102 894,158 898,158" stroke="#7E8C9F" stroke-width="1.5" fill="none" marker-end="url(#ah)"/>
+        <path d="M862,140 C884,140 894,164 898,164" stroke="#7E8C9F" stroke-width="1.5" fill="none" marker-end="url(#ah)"/>
+        <path d="M862,178 C884,178 894,170 898,170" stroke="#7E8C9F" stroke-width="1.5" fill="none" marker-end="url(#ah)"/>
+        <path d="M862,216 C884,216 894,176 898,176" stroke="#7E8C9F" stroke-width="1.5" fill="none" marker-end="url(#ah)"/>
+        <path d="M862,254 C884,254 894,182 898,182" stroke="#7E8C9F" stroke-width="1.5" fill="none" marker-end="url(#ah)"/>
+        <!-- meta -> delivery -->
+        <path d="M1062,150 C1082,150 1086,120 1098,120" stroke="#7E8C9F" stroke-width="1.5" fill="none" marker-end="url(#ah)"/>
+        <path d="M1062,176 C1082,176 1086,176 1098,176" stroke="#7E8C9F" stroke-width="1.5" fill="none" marker-end="url(#ah)"/>
+
+        <!-- retrain feedback loop -->
+        <path d="M980,216 C980,300 360,300 360,218" stroke="#52B788" stroke-width="1.4" fill="none" stroke-dasharray="5,4" marker-end="url(#ah)"/>
+        <text x="660" y="296" fill="#52B788" font-size="10.5" font-weight="700" text-anchor="middle">drift monitoring → automated retraining</text>
+      </svg>
+    </div>
+
+    <div class="grid-4" style="margin-top:auto">
+      <div class="bigstat teal"><div class="bigstat-val teal">&lt;1 s</div><div class="bigstat-lbl">Real-time scoring latency</div></div>
+      <div class="bigstat orange"><div class="bigstat-val orange">Explainable</div><div class="bigstat-lbl">Reason codes per alert</div></div>
+      <div class="bigstat green"><div class="bigstat-val green">On-prem</div><div class="bigstat-lbl">Single deployment</div></div>
+      <div class="bigstat purple"><div class="bigstat-val purple">API-first</div><div class="bigstat-lbl">SIEM / SOAR connectors</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== -->
+<!-- SLIDE 4 · MODEL DEVELOPMENT TIMELINE (NEW)             -->
+<!-- ===================================================== -->
+<section class="slide" data-slide="5">
+  <div class="slide-inner">
+    <div class="slide-tag orange">Development Roadmap</div>
+    <h2 class="slide-title">
+      Six models, built in sequence over <span class="tl-orange">36 months.</span>
+    </h2>
+    <p class="slide-subtitle">
+      The programme is phased into six-month half-years (H1&ndash;H6). Models are built on a shared pipeline in priority order &mdash; revenue-driving BFSI models first, broader cyber models next &mdash; each followed by hardening, pilots, and production rollout.
+    </p>
+
+    <div class="tl-axis">
+      <div></div>
+      <div class="tl-axis-inner">
+        <div>H1 · M1&ndash;6</div><div>H2 · M7&ndash;12</div><div>H3 · M13&ndash;18</div><div>H4 · M19&ndash;24</div><div>H5 · M25&ndash;30</div><div>H6 · M31&ndash;36</div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:0.5rem">
+      <div class="tl-row">
+        <div class="tl-label">Model 1 · Fraud &amp; AML <span>Build → Prod</span></div>
+        <div class="tl-track"><div class="tl-bar" style="left:0%; width:33%; background:var(--teal)">Build &amp; train</div><div class="tl-bar" style="left:33%; width:17%; background:var(--green); color:var(--bg)">Pilot</div></div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-label">Model 2 · Anomaly <span>Build → Prod</span></div>
+        <div class="tl-track"><div class="tl-bar" style="left:8%; width:33%; background:var(--purple)">Build &amp; train</div><div class="tl-bar" style="left:41%; width:17%; background:var(--green)">Pilot</div></div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-label">Model 3 · Threat <span>Build → Prod</span></div>
+        <div class="tl-track"><div class="tl-bar" style="left:33%; width:33%; background:var(--orange)">Build &amp; train</div><div class="tl-bar" style="left:66%; width:17%; background:var(--green)">Pilot</div></div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-label">Model 4 · Identity <span>Build → Prod</span></div>
+        <div class="tl-track"><div class="tl-bar" style="left:50%; width:33%; background:var(--blue)">Build &amp; train</div><div class="tl-bar" style="left:83%; width:14%; background:var(--green)">Pilot</div></div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-label">Model 5 · Phishing <span>Build → Prod</span></div>
+        <div class="tl-track"><div class="tl-bar" style="left:66%; width:25%; background:var(--blue)">Build &amp; train</div><div class="tl-bar" style="left:91%; width:9%; background:var(--green)">Pilot</div></div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-label">Model 6 · Risk Scoring <span>Integrate</span></div>
+        <div class="tl-track"><div class="tl-bar" style="left:75%; width:25%; background:var(--yellow)">Unify &amp; integrate engine</div></div>
+      </div>
+    </div>
+
+    <div class="grid-3" style="margin-top:auto">
+      <div class="card teal" style="padding:0.7rem 0.9rem"><div class="card-label">H1&ndash;H2 · Foundation</div><div class="card-body" style="font-size:0.72rem">Streaming pipeline, feature store &amp; MLOps stand-up. Models 1&ndash;2 trained on synthetic + pilot data. Design target: high fraud recall at a low false-positive rate; first BFSI pilot.</div></div>
+      <div class="card orange" style="padding:0.7rem 0.9rem"><div class="card-label">H3&ndash;H4 · Cyber &amp; scale</div><div class="card-body" style="font-size:0.72rem">Models 3&ndash;4 (Threat, Identity) on NetFlow/IAM telemetry. Multi-model dashboard, SIEM/SOAR connectors, sub-second inference SLAs, drift-monitoring &amp; auto-retraining.</div></div>
+      <div class="card green" style="padding:0.7rem 0.9rem"><div class="card-label">H5&ndash;H6 · Production</div><div class="card-body" style="font-size:0.72rem">Models 5&ndash;6 (Phishing, Risk Scoring) + unified meta-model. Explainability, model-governance &amp; audit logging hardened to production; full engine integrated.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== -->
+<!-- SLIDE 5 · THE TEAM / CREDIBILITY                       -->
+<!-- ===================================================== -->
+<section class="slide" data-slide="6">
+  <div class="slide-inner">
+    <div class="slide-tag purple">Why Us</div>
+    <h2 class="slide-title">
+      Enterprise-grade founder. <span class="tl-green">BFSI pedigree.</span> <span class="tl-orange">Government-backed advisory.</span>
+    </h2>
+    <p class="slide-subtitle">
+      ARGUS is led by a founder who built infrastructure and BFSI systems at global banks and enterprises, backed by a scientific advisory board with deep research and government credibility. The round funds the team, compute, and certifications needed to deliver.
+    </p>
+
+    <div class="grid-2" style="margin-bottom:0.7rem; gap:0.7rem">
+      <div class="card purple" style="padding:0.85rem 1rem">
+        <div class="card-label">Founder &amp; CEO &middot; 21+ yrs</div>
+        <div class="card-title" style="font-size:0.95rem">Mainaksh NP Singh</div>
+        <div class="card-body" style="font-size:0.76rem">M.Tech NUS &middot; B.Tech NIT Hamirpur. Two decades building infrastructure and BFSI systems at global banks and enterprises: Atos &middot; Barclays &middot; RBS &middot; BP &middot; Adobe &middot; Equinix &middot; BHP &middot; DBS.</div>
+      </div>
+      <div class="card teal" style="padding:0.85rem 1rem">
+        <div class="card-label" style="color:var(--teal)">Scientific advisory</div>
+        <div style="font-size:0.78rem; color:var(--text-body); line-height:1.45">
+          <strong style="color:var(--text)">Prof. Rakesh Bhatnagar</strong> (National Science Chair, JNU; former VC, BHU) and <strong style="color:var(--text)">Prof. K.K. Dwivedi</strong> (former Adviser, Ministry of S&amp;T) chair the advisory board &mdash; deep research and government credibility.
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-3" style="margin-top:auto; gap:0.7rem">
+      <div class="card green" style="padding:0.75rem 0.95rem">
+        <div class="card-label" style="color:var(--green)">Build the team</div>
+        <div class="card-body" style="font-size:0.76rem">Round capitalises a dedicated team &mdash; <strong style="color:var(--text)">ML research, data engineering, MLOps, full-stack &amp; BFSI domain experts</strong> &mdash; built around the founder over 36 months.</div>
+      </div>
+      <div class="card orange" style="padding:0.75rem 0.95rem">
+        <div class="card-label" style="color:var(--orange)">Own the compute</div>
+        <div class="card-body" style="font-size:0.76rem">First tranche buys an <strong style="color:var(--text)">in-house NVIDIA Blackwell HPC cluster</strong> &mdash; train and serve all six models on owned hardware.</div>
+      </div>
+      <div class="card blue" style="padding:0.75rem 0.95rem">
+        <div class="card-label" style="color:var(--blue)">Earn the trust</div>
+        <div class="card-body" style="font-size:0.76rem">Compliance &amp; security certifications (ISO 27001, SOC 2, CERT-In) pursued during the build as procurement enablers.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== -->
+<!-- SLIDE 6 · HARDWARE & INFRASTRUCTURE (NEW)             -->
+<!-- ===================================================== -->
+<section class="slide" data-slide="7">
+  <div class="slide-inner">
+    <div class="slide-tag orange">Compute &amp; Infrastructure</div>
+    <h2 class="slide-title">
+      An in-house <span class="tl-orange">NVIDIA Blackwell</span> AI cluster &mdash; the best and latest.
+    </h2>
+    <p class="slide-subtitle">
+      ARGUS trains and serves six models on sensitive BFSI data &mdash; that data cannot leave India or sit on shared cloud. We purchase a dedicated, on-premise Blackwell-class HPC cluster: full data control, no recurring cloud bills, and supercomputer-class training from day one.
+    </p>
+
+    <div class="grid-23" style="margin-bottom:0.8rem">
+      <div class="card orange" style="padding:0.9rem 1.1rem">
+        <div class="card-label" style="color:var(--orange)">Core training cluster &middot; to be purchased</div>
+        <div class="card-body" style="font-size:0.78rem; line-height:1.5">
+          <strong style="color:var(--text)">NVIDIA DGX / HGX B200 class</strong> &mdash; 8&times; Blackwell B200 GPUs (208B transistors each, dual-die), <strong style="color:var(--text)">up to 1.4 TB HBM3e</strong> (~186 GB/GPU @ 8 TB/s), 5th-gen NVLink (1.8 TB/s per GPU), <strong style="color:var(--text)">720 PFLOPS FP8</strong> / 1,440 PFLOPS FP4 tensor performance, dual Intel Xeon, liquid-cooled 10U chassis.<br><br>
+          Software: CUDA, NeMo / PyTorch, RAPIDS for graph workloads, Triton Inference Server, Kubernetes + Slurm scheduling. Upgrade path to <strong style="color:var(--text)">B300 "Blackwell Ultra"</strong> and multi-node scale-out as data volume grows.
+        </div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:0.7rem">
+        <div class="card teal" style="padding:0.7rem 0.95rem">
+          <div class="card-label" style="color:var(--teal)">Networking &amp; security</div>
+          <div class="card-body" style="font-size:0.73rem">Quantum-2 InfiniBand (400 Gb/s) east-west fabric, Spectrum-X north-south, BlueField-3 DPUs, NGFW, micro-segmented VLANs, HA core switching.</div>
+        </div>
+        <div class="card green" style="padding:0.7rem 0.95rem">
+          <div class="card-label" style="color:var(--green)">Storage &amp; data</div>
+          <div class="card-body" style="font-size:0.73rem">Multi-100 TB NVMe all-flash parallel filesystem for training corpora; AES-256 at rest, India-resident, DPDP-compliant; immutable audit trail.</div>
+        </div>
+        <div class="card purple" style="padding:0.7rem 0.95rem">
+          <div class="card-label" style="color:var(--purple)">Facility</div>
+          <div class="card-body" style="font-size:0.73rem">~15&ndash;20 kW/rack three-phase power, in-row liquid + precision cooling, UPS + DG backup in the Kanpur server room.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-4" style="margin-top:auto">
+      <div class="bigstat orange"><div class="bigstat-val orange">8&times; B200</div><div class="bigstat-lbl">Blackwell GPUs (initial node)</div></div>
+      <div class="bigstat teal"><div class="bigstat-val teal">720 PFLOPS</div><div class="bigstat-lbl">FP8 tensor (per node)</div></div>
+      <div class="bigstat green"><div class="bigstat-val green">~1.4 TB</div><div class="bigstat-lbl">HBM3e · data on-prem</div></div>
+      <div class="bigstat purple"><div class="bigstat-val purple">B300-ready</div><div class="bigstat-lbl">Upgrade path</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== -->
+<!-- SLIDE 7 · INITIAL Rs 5 Cr TRANCHE (NEW)               -->
+<!-- ===================================================== -->
+<section class="slide" data-slide="8">
+  <div class="slide-inner">
+    <div class="slide-tag green">Initial Tranche</div>
+    <h2 class="slide-title">
+      <span class="tl-green">Rs 5 Cr</span> to start: stand up the company, team &amp; compute.
+    </h2>
+    <p class="slide-subtitle">
+      The first investor tranche gets ARGUS off the ground &mdash; a Kanpur office, the founding engineering team, the Blackwell HPC cluster, and the office IT to begin building Models 1&ndash;2 immediately.
+    </p>
+
+    <div class="grid-23" style="margin-bottom:0.8rem">
+      <div>
+        <table class="ftable">
+          <thead>
+            <tr><th style="width:54%">Initial tranche · Rs 5 Cr (Months 1&ndash;6)</th><th class="num" style="text-align:right">Rs L</th><th class="num" style="text-align:right">%</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="emph">HPC cluster (NVIDIA Blackwell B200 node)</td><td class="num">250</td><td class="num">50%</td></tr>
+            <tr><td class="emph">Office setup &amp; server room (Kanpur)</td><td class="num">60</td><td class="num">12%</td></tr>
+            <tr><td class="emph">Office &amp; IT hardware (workstations, network)</td><td class="num">45</td><td class="num">9%</td></tr>
+            <tr><td class="emph">Founding team hiring (first 6 months)</td><td class="num">95</td><td class="num">19%</td></tr>
+            <tr><td class="emph">Software, licences &amp; data acquisition</td><td class="num">25</td><td class="num">5%</td></tr>
+            <tr><td class="emph">Legal, incorporation &amp; working capital</td><td class="num">25</td><td class="num">5%</td></tr>
+            <tr class="total"><td class="emph">TOTAL</td><td class="num green">500</td><td class="num">100%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:0.7rem">
+        <div class="card green" style="padding:0.8rem 1rem">
+          <div class="card-label" style="color:var(--green)">What Rs 5 Cr unlocks</div>
+          <div class="card-body" style="font-size:0.76rem; line-height:1.5">A fully operational AI lab in Kanpur with owned Blackwell compute and a core team &mdash; ready to train Models 1&ndash;2 and target a first BFSI pilot.</div>
+        </div>
+        <div class="card orange" style="padding:0.8rem 1rem">
+          <div class="card-label" style="color:var(--orange)">Capex vs opex</div>
+          <div class="card-body" style="font-size:0.76rem; line-height:1.5">~71% of the tranche is one-time capex (HPC + office + IT). The remaining ~29% funds the founding team and setup runway.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-4" style="margin-top:auto">
+      <div class="bigstat green"><div class="bigstat-val green">Rs 5 Cr</div><div class="bigstat-lbl">First tranche</div></div>
+      <div class="bigstat orange"><div class="bigstat-val orange">Rs 2.5 Cr</div><div class="bigstat-lbl">HPC cluster capex</div></div>
+      <div class="bigstat teal"><div class="bigstat-val teal">Kanpur</div><div class="bigstat-lbl">Office &amp; AI lab</div></div>
+      <div class="bigstat purple"><div class="bigstat-val purple">Month 6</div><div class="bigstat-lbl">First pilot target</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== -->
+<!-- SLIDE 8 · FULL Rs 36 Cr USE OF FUNDS                   -->
+<!-- ===================================================== -->
+<section class="slide" data-slide="9">
+  <div class="slide-inner">
+    <div class="slide-tag orange">Use of Funds</div>
+    <h2 class="slide-title">
+      Where the full <span class="tl-orange">Rs 36 Cr</span> goes over 36 months.
+    </h2>
+    <p class="slide-subtitle">
+      The total programme funds an engineering organisation, all compute and infrastructure, data and training, product, go-to-market, and three years of operations &mdash; building all six ARGUS models to production-grade quality.
+    </p>
+
+    <div class="grid-23" style="margin-bottom:0.8rem">
+      <div>
+        <table class="ftable">
+          <thead>
+            <tr><th style="width:54%">Use of Funds (Rs 36 Cr · 36 months)</th><th class="num" style="text-align:right">Rs Cr</th><th class="num" style="text-align:right">%</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="emph">AI / ML engineering &amp; BFSI team (36 mo)</td><td class="num">16.0</td><td class="num">44%</td></tr>
+            <tr><td class="emph">Compute &amp; infrastructure (HPC + scaling)</td><td class="num">6.5</td><td class="num">18%</td></tr>
+            <tr><td class="emph">Data, labelling &amp; model training</td><td class="num">4.0</td><td class="num">11%</td></tr>
+            <tr><td class="emph">Product, dashboard &amp; integration</td><td class="num">3.0</td><td class="num">8%</td></tr>
+            <tr><td class="emph">Go-to-market, pilots &amp; BFSI sales</td><td class="num">2.5</td><td class="num">7%</td></tr>
+            <tr><td class="emph">Office, facilities &amp; operations</td><td class="num">2.0</td><td class="num">6%</td></tr>
+            <tr><td class="emph">Compliance, security &amp; certifications</td><td class="num">1.0</td><td class="num">3%</td></tr>
+            <tr><td class="emph">Working capital &amp; contingency</td><td class="num">1.0</td><td class="num">3%</td></tr>
+            <tr class="total"><td class="emph">TOTAL</td><td class="num green">36.0</td><td class="num">100%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:0.7rem">
+        <div class="card teal" style="padding:0.8rem 1rem">
+          <div class="card-label" style="color:var(--teal)">People-first</div>
+          <div class="card-body" style="font-size:0.76rem; line-height:1.5">Nearly half the raise builds and retains a senior AI/ML and BFSI engineering team over three years &mdash; the core asset.</div>
+        </div>
+        <div class="card orange" style="padding:0.8rem 1rem">
+          <div class="card-label" style="color:var(--orange)">Owned compute</div>
+          <div class="card-body" style="font-size:0.76rem; line-height:1.5">18% buys and scales the Blackwell cluster &mdash; one-time capex that removes recurring cloud cost and keeps data on-prem.</div>
+        </div>
+        <div class="card green" style="padding:0.8rem 1rem">
+          <div class="card-label" style="color:var(--green)">Runway to revenue</div>
+          <div class="card-body" style="font-size:0.76rem; line-height:1.5">36 months funds the full build through first pilots to commercial deployment without a forced mid-build raise.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-4" style="margin-top:auto">
+      <div class="bigstat orange"><div class="bigstat-val orange">44%</div><div class="bigstat-lbl">To engineering team</div></div>
+      <div class="bigstat teal"><div class="bigstat-val teal">18%</div><div class="bigstat-lbl">Compute &amp; infrastructure</div></div>
+      <div class="bigstat green"><div class="bigstat-val green">36 mo</div><div class="bigstat-lbl">Full programme</div></div>
+      <div class="bigstat yellow"><div class="bigstat-val yellow">6</div><div class="bigstat-lbl">Models to production</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== -->
+<!-- SLIDE 9 · 36-MONTH PHASES / MILESTONES                 -->
+<!-- ===================================================== -->
+<section class="slide" data-slide="10">
+  <div class="slide-inner">
+    <div class="slide-tag green">Execution Plan</div>
+    <h2 class="slide-title">
+      A <span class="tl-green">36-month plan</span> in six clear phases.
+    </h2>
+    <p class="slide-subtitle">
+      Each six-month phase ends on a concrete, fundable milestone &mdash; from company setup, through a first paying pilot, to a fully integrated, production-grade six-model engine.
+    </p>
+
+    <div class="grid-3" style="gap:0.8rem; margin-bottom:0.8rem">
+      <div class="phase-card" style="border-top-color:var(--teal)">
+        <div class="ph-no" style="color:var(--teal)">Phase 1 · Month 1&ndash;6</div>
+        <div class="ph-time">Setup &amp; foundation</div>
+        <div class="ph-body">Incorporate, set up Kanpur office, install Blackwell HPC, hire founding team, build data pipeline, begin Models 1&ndash;2.</div>
+      </div>
+      <div class="phase-card" style="border-top-color:var(--purple)">
+        <div class="ph-no" style="color:var(--purple)">Phase 2 · Month 7&ndash;12</div>
+        <div class="ph-time">First model live</div>
+        <div class="ph-body">Models 1&ndash;2 (Fraud, Anomaly) trained and hardened. First BFSI pilot signed and deployed. Dashboard v1.</div>
+      </div>
+      <div class="phase-card" style="border-top-color:var(--orange)">
+        <div class="ph-no" style="color:var(--orange)">Phase 3 · Month 13&ndash;18</div>
+        <div class="ph-time">Cyber expansion</div>
+        <div class="ph-body">Model 3 (Threat) built; enterprise/SOC capability. Scale compute. Convert pilot to paid contract.</div>
+      </div>
+      <div class="phase-card" style="border-top-color:var(--blue)">
+        <div class="ph-no" style="color:var(--blue)">Phase 4 · Month 19&ndash;24</div>
+        <div class="ph-time">Identity &amp; scale</div>
+        <div class="ph-body">Model 4 (Identity) built; multi-model dashboard. Multiple BFSI deployments; certifications underway.</div>
+      </div>
+      <div class="phase-card" style="border-top-color:var(--green)">
+        <div class="ph-no" style="color:var(--green)">Phase 5 · Month 25&ndash;30</div>
+        <div class="ph-time">Full coverage</div>
+        <div class="ph-body">Model 5 (Phishing) built. Five models in production. Broaden to enterprise &amp; government SOCs.</div>
+      </div>
+      <div class="phase-card" style="border-top-color:var(--yellow)">
+        <div class="ph-no" style="color:var(--yellow)">Phase 6 · Month 31&ndash;36</div>
+        <div class="ph-time">Unified engine</div>
+        <div class="ph-body">Model 6 (Risk Scoring) integrates all signals. Full six-model ARGUS engine production-grade and selling.</div>
+      </div>
+    </div>
+
+    <div class="grid-4" style="margin-top:auto">
+      <div class="bigstat teal"><div class="bigstat-val teal">Mo 6</div><div class="bigstat-lbl">Lab + HPC live</div></div>
+      <div class="bigstat purple"><div class="bigstat-val purple">Mo 12</div><div class="bigstat-lbl">First pilot deployed</div></div>
+      <div class="bigstat orange"><div class="bigstat-val orange">Mo 24</div><div class="bigstat-lbl">4 models · paid contracts</div></div>
+      <div class="bigstat green"><div class="bigstat-val green">Mo 36</div><div class="bigstat-lbl">Full engine in production</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== -->
+<!-- SLIDE 10 · MARKET & GO-TO-MARKET                       -->
+<!-- ===================================================== -->
+<section class="slide" data-slide="11">
+  <div class="slide-inner">
+    <div class="slide-tag green">Market &amp; Go-to-Market</div>
+    <h2 class="slide-title">
+      Start with <span class="tl-green">NBFCs &amp; fintechs.</span> Expand to <span class="tl-teal">banks &amp; enterprises.</span>
+    </h2>
+    <p class="slide-subtitle">
+      The first pilots target regional NBFCs and fintechs &mdash; faster sales cycles, easier procurement &mdash; then expand to mid-tier banks and enterprise SOCs once references are in hand.
+    </p>
+
+    <div class="grid-3" style="margin-bottom:0.8rem">
+      <div class="card green" style="padding:0.85rem 1rem">
+        <div class="card-label">Step 1 &middot; First pilots</div>
+        <div class="card-title" style="font-size:0.95rem">NBFCs &amp; Fintechs (UP &amp; North India)</div>
+        <div class="card-body" style="font-size:0.76rem">Faster decisions, 3&ndash;6 month cycles. Growing fintech and lending base across UP and North India. Strong fraud-detection pain. Build first reference customers here.</div>
+      </div>
+      <div class="card teal" style="padding:0.85rem 1rem">
+        <div class="card-label">Step 2 &middot; Scale</div>
+        <div class="card-title" style="font-size:0.95rem">Mid-tier &amp; PSU Banks</div>
+        <div class="card-body" style="font-size:0.76rem">Leverage NBFC references + RBI compliance pressure. ~30 mid-size and small-finance banks; PSU banks under inspection urgency.</div>
+      </div>
+      <div class="card purple" style="padding:0.85rem 1rem">
+        <div class="card-label">Step 3 &middot; Broaden</div>
+        <div class="card-title" style="font-size:0.95rem">Enterprise &amp; Government SOCs</div>
+        <div class="card-body" style="font-size:0.76rem">General cyber threat + identity models open enterprise and government markets (CERT-In empanelment unlocks PSU/CII).</div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="gap:0.85rem; margin-bottom:0.8rem">
+      <div class="card yellow" style="padding:0.85rem 1rem">
+        <div class="card-label">Why customers buy ARGUS</div>
+        <div class="card-body" style="font-size:0.8rem">RBI compliance + lower false alarms + indigenous, explainable AI priced for the Indian market, trained and hosted on India-resident infrastructure &mdash; a data-localisation advantage foreign tools cannot match.</div>
+      </div>
+      <div class="card teal" style="padding:0.85rem 1rem">
+        <div class="card-label">Pricing model (indicative)</div>
+        <div class="card-body" style="font-size:0.8rem">Annual subscription (SaaS). NBFC/fintech tickets <strong style="color:var(--text)">Rs 15&ndash;60 L/yr</strong>; bank/enterprise tickets <strong style="color:var(--text)">Rs 60 L&ndash;3 Cr/yr</strong>. Recurring revenue, high gross margin.</div>
+      </div>
+    </div>
+
+    <div class="grid-4" style="margin-top:auto">
+      <div class="bigstat green"><div class="bigstat-val green">3&ndash;6 mo</div><div class="bigstat-lbl">NBFC sales cycle</div></div>
+      <div class="bigstat teal"><div class="bigstat-val teal">9,000+</div><div class="bigstat-lbl">NBFCs in India</div></div>
+      <div class="bigstat orange"><div class="bigstat-val orange">Rs 15L&ndash;3Cr</div><div class="bigstat-lbl">Annual ticket range</div></div>
+      <div class="bigstat purple"><div class="bigstat-val purple">SaaS</div><div class="bigstat-lbl">Recurring revenue</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== -->
+<!-- SLIDE 11 · FUNDING STRUCTURE / TRANCHES (NEW)         -->
+<!-- ===================================================== -->
+<section class="slide" data-slide="12">
+  <div class="slide-inner">
+    <div class="slide-tag purple">Funding Structure</div>
+    <h2 class="slide-title">
+      <span class="tl-purple">Rs 36 Cr</span> deployed in tranches, tied to milestones.
+    </h2>
+    <p class="slide-subtitle">
+      Capital is released against delivery, not all at once. The Rs 5 Cr first tranche stands up the company and compute; subsequent tranches fund the engineering build as each model and pilot milestone is met &mdash; de-risking the round for investors.
+    </p>
+
+    <div class="grid-3" style="gap:0.8rem; margin-bottom:0.8rem">
+      <div class="card green" style="padding:0.9rem 1.1rem">
+        <div class="card-label" style="color:var(--green)">Tranche 1 &middot; Month 0</div>
+        <div style="font-size:1.5rem; font-weight:800; color:var(--text); line-height:1.1; margin:0.2rem 0 0.35rem">Rs 5 Cr</div>
+        <div class="card-body" style="font-size:0.76rem">Office, founding team, Blackwell HPC + office hardware. Begins Models 1&ndash;2. <strong style="color:var(--text)">Milestone:</strong> lab live, build started.</div>
+      </div>
+      <div class="card teal" style="padding:0.9rem 1.1rem">
+        <div class="card-label" style="color:var(--teal)">Tranche 2 &middot; Month 12</div>
+        <div style="font-size:1.5rem; font-weight:800; color:var(--text); line-height:1.1; margin:0.2rem 0 0.35rem">Rs 16 Cr</div>
+        <div class="card-body" style="font-size:0.76rem">Scale the engineering team; build Models 3&ndash;4; compute expansion. <strong style="color:var(--text)">Milestone:</strong> first pilot deployed.</div>
+      </div>
+      <div class="card orange" style="padding:0.9rem 1.1rem">
+        <div class="card-label" style="color:var(--orange)">Tranche 3 &middot; Month 24</div>
+        <div style="font-size:1.5rem; font-weight:800; color:var(--text); line-height:1.1; margin:0.2rem 0 0.35rem">Rs 15 Cr</div>
+        <div class="card-body" style="font-size:0.76rem">Build Models 5&ndash;6; integrate full engine; certifications &amp; GTM scale. <strong style="color:var(--text)">Milestone:</strong> paid contracts.</div>
+      </div>
+    </div>
+
+    <div style="background:linear-gradient(135deg, rgba(139,127,216,0.12), rgba(46,196,182,0.08)); border:1px solid rgba(139,127,216,0.3); border-radius:10px; padding:0.95rem 1.3rem; margin-top:auto">
+      <div style="font-size:0.7rem; letter-spacing:0.2em; text-transform:uppercase; font-weight:700; color:var(--purple); margin-bottom:0.4rem">Why a tranched structure</div>
+      <div style="font-size:0.85rem; color:var(--text); line-height:1.5">
+        Investors fund a small, capex-heavy start and release the larger amounts only as models ship and pilots convert. <strong style="color:var(--purple)">Lower entry risk, clear milestone gates, capital matched to progress</strong> &mdash; with owned compute as a tangible asset from Month 1.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== -->
+<!-- SLIDE 12B · INVESTOR RETURNS (NEW)                    -->
+<!-- ===================================================== -->
+<section class="slide" data-slide="13">
+  <div class="slide-inner">
+    <div class="slide-tag yellow">Investor Returns</div>
+    <h2 class="slide-title">
+      The return case &mdash; <span class="tl-yellow">recurring SaaS revenue</span> on a <span class="tl-teal">capital-efficient</span> build.
+    </h2>
+    <p class="slide-subtitle">
+      Illustrative scenarios, not guarantees. ARGUS is recurring-revenue SaaS with high gross margin; returns are driven by ARR growth and an exit at a revenue multiple. Figures below are modelled projections based on the stated assumptions and will vary with execution, market and future dilution.
+    </p>
+
+    <div class="grid-23" style="margin-bottom:0.8rem">
+      <div>
+        <table class="ftable">
+          <thead>
+            <tr><th style="width:34%">Illustrative model</th><th class="num" style="text-align:right">Conservative</th><th class="num" style="text-align:right">Base</th><th class="num" style="text-align:right">Upside</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="emph">Paying customers by Yr 5</td><td class="num">~25</td><td class="num">~50</td><td class="num">~90</td></tr>
+            <tr><td class="emph">Blended ARR / customer</td><td class="num">~Rs 60 L</td><td class="num">~Rs 80 L</td><td class="num">~Rs 1 Cr</td></tr>
+            <tr><td class="emph">Year-5 ARR</td><td class="num teal">~Rs 15 Cr</td><td class="num teal">~Rs 40 Cr</td><td class="num teal">~Rs 90 Cr</td></tr>
+            <tr><td class="emph">Exit multiple (× ARR)</td><td class="num">5&times;</td><td class="num">6&times;</td><td class="num">8&times;</td></tr>
+            <tr><td class="emph">Implied enterprise value</td><td class="num orange">~Rs 75 Cr</td><td class="num orange">~Rs 240 Cr</td><td class="num orange">~Rs 720 Cr</td></tr>
+            <tr class="total"><td class="emph">Gross MOIC on Rs 36 Cr*</td><td class="num">~1.5&times;</td><td class="num green">~3&times;</td><td class="num green">~6&times;+</td></tr>
+          </tbody>
+        </table>
+        <div style="font-size:0.62rem; color:var(--text-dim); margin-top:0.4rem; line-height:1.4">*Gross multiple on invested capital, before management fees, carry and dilution from any future rounds. MOIC shown on the investor's pro-rata share of enterprise value at exit. Not a forecast or a guarantee of returns.</div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:0.7rem">
+        <div class="card teal" style="padding:0.8rem 1rem">
+          <div class="card-label" style="color:var(--teal)">Why the model holds</div>
+          <div class="card-body" style="font-size:0.75rem; line-height:1.5">SaaS revenue is recurring and high-margin; the buyer base (9,000+ NBFCs, ~50 banks) is regulation-driven. One owned compute asset serves all customers, so incremental margin is high.</div>
+        </div>
+        <div class="card orange" style="padding:0.8rem 1rem">
+          <div class="card-label" style="color:var(--orange)">Exit paths</div>
+          <div class="card-body" style="font-size:0.75rem; line-height:1.5">Strategic acquisition (global cyber/fintech vendor entering India), PE buy-out of a profitable SaaS, or a later growth round providing partial liquidity. Indicative horizon 4&ndash;6 years.</div>
+        </div>
+        <div class="card red" style="padding:0.8rem 1rem">
+          <div class="card-label" style="color:var(--red)">Key risks</div>
+          <div class="card-body" style="font-size:0.75rem; line-height:1.5">Execution &amp; hiring, longer bank sales cycles, model accuracy in production, competition, and dilution from future rounds. Tranched funding mitigates capital risk.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-4" style="margin-top:auto">
+      <div class="bigstat green"><div class="bigstat-val green">~3&times;</div><div class="bigstat-lbl">Base-case gross MOIC*</div></div>
+      <div class="bigstat teal"><div class="bigstat-val teal">~Rs 40 Cr</div><div class="bigstat-lbl">Base-case Yr-5 ARR</div></div>
+      <div class="bigstat orange"><div class="bigstat-val orange">4&ndash;6 yr</div><div class="bigstat-lbl">Indicative exit horizon</div></div>
+      <div class="bigstat purple"><div class="bigstat-val purple">High</div><div class="bigstat-lbl">SaaS gross margin</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== -->
+<!-- SLIDE 12 · THE ASK / CLOSE                              -->
+<!-- ===================================================== -->
+<section class="slide" data-slide="14">
+  <div class="slide-inner">
+    <div class="slide-tag green">The Ask</div>
+    <h2 class="slide-title">
+      <span class="tl-orange">Rs 36 Cr</span> over 36 months &mdash; starting with <span class="tl-teal">Rs 5 Cr</span> today.
+    </h2>
+    <p class="slide-subtitle">
+      A focused programme for a single, focused product. Stand up the company and compute now; build the six-model engine over three years; deploy with paying BFSI customers along the way.
+    </p>
+
+    <div class="grid-3" style="margin-bottom:0.8rem">
+      <div class="card teal" style="padding:0.95rem 1.1rem">
+        <div class="card-label">Start now</div>
+        <div style="font-size:1.4rem; font-weight:800; color:var(--text); line-height:1.1; margin-bottom:0.3rem">Rs 5 Cr</div>
+        <div class="card-body" style="font-size:0.78rem">First tranche: office, founding team, Blackwell HPC + office hardware. Lab live and building in Month 1.</div>
+      </div>
+      <div class="card orange" style="padding:0.95rem 1.1rem">
+        <div class="card-label">Full programme</div>
+        <div style="font-size:1.4rem; font-weight:800; color:var(--text); line-height:1.1; margin-bottom:0.3rem">Rs 36 Cr</div>
+        <div class="card-body" style="font-size:0.78rem">Equity round, deployed in milestone-linked tranches over 36 months to build all six models to production.</div>
+      </div>
+      <div class="card green" style="padding:0.95rem 1.1rem">
+        <div class="card-label">What it delivers</div>
+        <div style="font-size:1.4rem; font-weight:800; color:var(--text); line-height:1.1; margin-bottom:0.3rem">6 models · 36 mo</div>
+        <div class="card-body" style="font-size:0.78rem">A complete, production-grade ARGUS engine, owned compute, and a book of paying BFSI customers.</div>
+      </div>
+    </div>
+
+    <div style="background:linear-gradient(135deg, rgba(46,196,182,0.1), rgba(255,107,53,0.08)); border:1px solid rgba(46,196,182,0.3); border-radius:10px; padding:0.95rem 1.3rem; margin-bottom:0.8rem">
+      <div style="font-size:0.7rem; letter-spacing:0.2em; text-transform:uppercase; font-weight:700; color:var(--teal); margin-bottom:0.4rem">Why this is a strong bet</div>
+      <div style="font-size:0.85rem; color:var(--text); line-height:1.5">
+        Regulation forces the demand &middot; the founder has deep BFSI pedigree &middot; capital is tranched against milestones &middot; compute is owned and on-prem &middot; recurring high-margin SaaS revenue with an illustrative base-case ~3&times; gross return at a 4&ndash;6 year exit. <strong style="color:var(--teal)">Milestone-gated risk, clear buyer, tangible assets.</strong>
+      </div>
+    </div>
+
+    <div style="margin-top:auto; padding-top:1rem; border-top:1px solid rgba(255,255,255,0.08); display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:1.5rem">
+      <div>
+        <div style="font-size:1.1rem; font-weight:700; color:var(--text); margin-bottom:0.3rem">Mainaksh NP Singh &middot; CEO</div>
+        <div style="font-size:0.85rem; color:var(--text-mute); line-height:1.5">
+          Cerebrix Technologies Private Limited<br>
+          Kanpur 208001, Uttar Pradesh, India
+        </div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:0.7rem; letter-spacing:0.2em; text-transform:uppercase; font-weight:700; color:var(--orange); margin-bottom:0.4rem">Open Now</div>
+        <div style="font-size:1.1rem; font-weight:700; color:var(--teal)">Rs 36 Cr · Rs 5 Cr first tranche · ARGUS AI</div>
+        <div style="font-size:0.78rem; color:var(--text-dim); margin-top:0.3rem">23 May 2026 &middot; Confidential &middot; By invitation</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div> <!-- /deck -->
+
+<div class="controls">
+  <button id="btnPrev" title="Previous (&larr;)">&larr;</button>
+  <div class="slide-counter"><span class="cur" id="curSlide">1</span> <span class="total">/ 14</span></div>
+  <button id="btnNext" title="Next (&rarr; / click)">&rarr;</button>
+  <span class="kb-hint">&larr; &rarr; &middot; click to advance</span>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  const curLbl = document.getElementById('curSlide');
+  const progFill = document.getElementById('progFill');
+  let cur = 0;
+
+  function show(n) {
+    n = Math.max(0, Math.min(total - 1, n));
+    slides.forEach((s, i) => s.classList.toggle('active', i === n));
+    cur = n;
+    curLbl.textContent = n + 1;
+    progFill.style.width = ((n + 1) / total * 100) + '%';
+  }
+  function next() { show(cur + 1); }
+  function prev() { show(cur - 1); }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); next(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prev(); }
+    else if (e.key === 'Home') { e.preventDefault(); show(0); }
+    else if (e.key === 'End') { e.preventDefault(); show(total - 1); }
+  });
+  document.getElementById('btnNext').addEventListener('click', (e) => { e.stopPropagation(); next(); });
+  document.getElementById('btnPrev').addEventListener('click', (e) => { e.stopPropagation(); prev(); });
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('.controls') || e.target.closest('button') || e.target.closest('a')) return;
+    next();
+  });
+  show(0);
+</script>
+
+</body>
+</html>
